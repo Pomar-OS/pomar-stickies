@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bilhetes (restaurar)
+X-Pomar-Nome={bilhetes} (restaurar)
+Comment=Reabre os bilhetes da sessão anterior
+Exec=macbook-bilhetes --restaurar
+Icon=macbook-bilhetes
+NoDisplay=true
+X-KDE-autostart-phase=2

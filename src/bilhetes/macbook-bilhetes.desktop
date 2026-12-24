@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Bilhetes
+X-Pomar-Nome=bilhetes
+Name[en]=Stickies
+GenericName=Notas Autoadesivas
+GenericName[en]=Sticky Notes
+Comment=Bilhetes coloridos na mesa para lembretes, listas e ideias
+Comment[en]=Colourful sticky notes on the desktop for reminders, lists and ideas
+Exec=macbook-bilhetes %F
+Icon=macbook-bilhetes
+Terminal=false
+Categories=Office;Utility;
+Keywords=bilhetes;notas autoadesivas;post-it;lembrete;stickies;sticky;notas;
+X-Pomar-Keywords=bilhetes;notas autoadesivas;post-it;lembrete;stickies;sticky;{palavras.bilhetes}
+StartupWMClass=macbook-bilhetes
+StartupNotify=false
+Actions=novo;
+
+[Desktop Action novo]
+Name=Novo Bilhete
+Name[en]=New Note
+Exec=macbook-bilhetes --novo
