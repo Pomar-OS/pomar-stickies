@@ -1071,6 +1071,9 @@ class Bilhete(QMainWindow):
             e.accept()
             return
         e.ignore()
+        if veio_do_cmd_q(e):
+            QTimer.singleShot(0, self.app.sair)   # ⌘Q encerra o app e guarda todos os bilhetes, sem perguntar
+            return
         QTimer.singleShot(0, self.fechar)
 
     # ---------- formatação
@@ -1223,6 +1226,14 @@ class Bilhete(QMainWindow):
             self.texto.document().print_(pr)
 
 
+def veio_do_cmd_q(e):
+    """O keyd entrega ⌘Q como Alt+F4, e o KWin o transforma no mesmo pedido de fechar do botão vermelho. A diferença
+    é o teclado: no ⌘Q o Alt (ou o ⌘, que chega como Ctrl) ainda está apertado quando o pedido chega."""
+    if not e.spontaneous():
+        return False
+    return bool(QApplication.queryKeyboardModifiers() & (Qt.AltModifier | Qt.ControlModifier))
+
+
 # ---------------------------------------------------------------- menus (a barra de menus global do Plasma)
 
 def montar_menus(b):
@@ -1261,9 +1272,9 @@ def montar_menus(b):
     acao(m, 'Desfazer', 'Ctrl+Z', T.undo)
     acao(m, 'Refazer', 'Ctrl+Shift+Z', T.redo)
     m.addSeparator()
-    acao(m, 'Recortar', 'Ctrl+X', T.cut)
-    acao(m, 'Copiar', 'Ctrl+C', T.copy)
-    acao(m, 'Colar', 'Ctrl+V', T.paste)
+    acao(m, 'Recortar', ['Ctrl+X', 'Shift+Delete'], T.cut)
+    acao(m, 'Copiar', ['Ctrl+C', 'Ctrl+Insert'], T.copy)
+    acao(m, 'Colar', ['Ctrl+V', 'Shift+Insert'], T.paste)
     acao(m, 'Colar e Adequar Estilo', 'Ctrl+Alt+Shift+V',
          lambda: T.textCursor().insertText(QApplication.clipboard().text()))
     acao(m, 'Apagar', None, lambda: T.textCursor().removeSelectedText())

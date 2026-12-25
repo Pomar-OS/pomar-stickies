@@ -276,6 +276,45 @@ def main():
         assert len(a.arm.lixeira()) == 2
 
     @caso
+    def cmd_q_alt_f4_encerra_o_app():
+        # o keyd entrega ⌘Q como Alt+F4: o pedido de fechar chega com Alt/Ctrl apertado e encerra o app (guardando);
+        # o botão vermelho (sem teclas) só fecha o bilhete, com a pergunta
+        a = novo_app()
+        b = a.novo()
+        escrever(b, 'guardar')
+        chamados = []
+        a.sair = lambda: chamados.append('sair')
+        a.fechar = lambda x: chamados.append('fechar')
+
+        class Pedido:
+            def __init__(self, espontaneo=True):
+                self.esp = espontaneo
+
+            def spontaneous(self):
+                return self.esp
+
+            def ignore(self):
+                pass
+
+            def accept(self):
+                pass
+        original = QApplication.queryKeyboardModifiers
+        try:
+            for mods, esperado in ((Qt.AltModifier, 'sair'), (Qt.ControlModifier, 'sair'), (Qt.NoModifier, 'fechar')):
+                chamados.clear()
+                QApplication.queryKeyboardModifiers = staticmethod(lambda m=mods: m)
+                b.closeEvent(Pedido())
+                QApplication.processEvents()
+                assert chamados == [esperado], (mods, chamados)
+            chamados.clear()
+            QApplication.queryKeyboardModifiers = staticmethod(lambda: Qt.AltModifier)
+            b.closeEvent(Pedido(espontaneo=False))       # close() do próprio app: nunca encerra tudo
+            QApplication.processEvents()
+            assert chamados == ['fechar']
+        finally:
+            QApplication.queryKeyboardModifiers = original
+
+    @caso
     def lixeira_recupera_e_expira_em_30_dias():
         a = novo_app()
         b = a.novo()
@@ -360,7 +399,7 @@ def main():
         assert a.exportar_para_notas() == 2
         N = B.modulo_notas()
         bd = N.Banco()
-        pasta = next(p for p in bd.pastas() if p['nome'] == 'Bilhetes')
+        pasta = next(p for p in bd.pastas() if p['nome'] == B.nome_app())  # a pasta leva o nome da marca ativa
         ns = bd.notas(pasta['id'])
         assert sorted(x['titulo'] for x in ns) == ['Para o Notas', 'Segundo'], ns
         h = next(x for x in ns if x['titulo'] == 'Para o Notas')['html']
@@ -469,7 +508,7 @@ def main():
         if B.marca is None:
             return
         os.environ['POMAR_MARCA_DIR'] = d
-        B.marca._cache.clear()
+        B.marca.limpar_cache()
         try:
             assert B.nome_app() == 'Notas Autoadesivas'
             a = novo_app()
@@ -477,8 +516,9 @@ def main():
             assert 'Encerrar Notas Autoadesivas' in [x.text() for x in b.actions()]
         finally:
             os.environ.pop('POMAR_MARCA_DIR')
-            B.marca._cache.clear()
-        assert B.nome_app() == 'Bilhetes'
+            B.marca.limpar_cache()
+        # sem o pacote de teste, volta ao nome da marca ativa (Bilhetes no Pomar)
+        assert B.nome_app() == B.marca.nome('bilhetes', 'Bilhetes')
 
     so = os.environ.get('SO', '')
     sel = [c for c in casos if so in c.__name__]
